@@ -25,4 +25,9 @@
     ;;       ("C-c C-k" . agent-shell-interrupt))
     )
 
+(use-package agent-shell-manager
+  :vc (:url "https://github.com/jethrokuan/agent-shell-manager" :rev :newest)
+  :after agent-shell
+  :commands (agent-shell-manager-toggle))
+
 (provide 'init-agent-shell)
