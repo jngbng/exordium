@@ -200,6 +200,13 @@
         (t
          (file-name-extension file-name))))
 
+;; treesit 모드(c-ts-mode/c++-ts-mode)는 CC Mode 파생이 아니라서 키맵 상속 사슬이
+;; c++-ts-mode-map -> c-ts-base-mode-map -> prog-mode-map 이다. init-cpp.el 이
+;; c-mode-base-map 에 걸어둔 C-<tab> 바인딩이 조회되지 않으므로 다시 걸어준다.
+(when exordium-treesit-modes-enable
+  (with-eval-after-load 'c-ts-mode
+    (bind-key "C-<tab>" #'cpp-switch-h-cpp c-ts-base-mode-map)))
+
 ;; python-mode 에서 forward-sexp하면 단어 단위가 아니라 expression 끝으로 가서 귀찮다.
 (add-hook 'python-mode-hook
           (lambda () (setq forward-sexp-function nil)))
