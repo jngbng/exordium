@@ -18,11 +18,11 @@
     ;;  (claude-agent-acp . "npm install -g @agentclientprotocol/claude-agent-acp"))
     ;; mkdir -p ~/.cache/agent-shell && ln -s \"$(npm root -g)/@lobehhub/icons-static-png/dark\" ~/.cache/agent-shell/dark
 
-    :bind
-    (:map agent-shell-mode-map
-          ("RET" . newline)
-          ("C-c C-c" . shell-maker-submit)
-          ("C-c C-k" . agent-shell-interrupt))
+    ;; :bind
+    ;; (:map agent-shell-mode-map
+    ;;       ("RET" . newline)
+    ;;       ("C-c C-c" . shell-maker-submit)
+    ;;       ("C-c C-k" . agent-shell-interrupt))
     )
 
 (provide 'init-agent-shell)
