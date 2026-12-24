@@ -27,6 +27,8 @@
 
 (exordium-require 'init-server :location "modules_jbseo")
 
+(exordium-require 'init-winner :location "modules_jbseo")
+
 (use-package helm-ls-git)
 
 ;; grep 에서 헤더 없에기
