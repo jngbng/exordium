@@ -79,4 +79,24 @@ even beep.)"
   '(define-key magit-mode-map "v"
                #'jbseo/open-merge-request-url))
 
+;;; 창 하나만 크게 보기 <-> 직전 분할 복구 (winner-undo 와 달리 왕복 1:1)
+(defvar jbseo/maximize-window-config nil
+  "Window configuration saved before maximizing.")
+
+(defun jbseo/toggle-maximize-window ()
+  "Maximize the selected window, or restore the saved layout.
+  최대화 상태에서 수동으로 배치를 또 바꾸면 저장된 구 배치가 복원된다.
+  그런 경우는 `winner-undo`를 쓴다."
+  (interactive)
+  (if jbseo/maximize-window-config
+      (progn
+        (set-window-configuration jbseo/maximize-window-config)
+        (setq jbseo/maximize-window-config nil))
+    (if (one-window-p)
+        (message "Already a single window")
+      (setq jbseo/maximize-window-config (current-window-configuration))
+      (delete-other-windows))))
+
+(global-set-key (kbd "C-x 1") 'jbseo/toggle-maximize-window)
+
 (provide 'init-jbseo)
