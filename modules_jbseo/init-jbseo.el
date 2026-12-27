@@ -60,20 +60,42 @@ even beep.)"
   (when (get-buffer "*compilation*")
     (quit-windows-on "*compilation*")))
 
+(defun jbseo/--parse-remote-url (url)
+  "Return (HOST . PATH) parsed from git remote URL.
+Supports scp-like (git@host:owner/repo.git) and URL forms
+\(https://host/owner/repo.git, ssh://git@host:22/owner/repo)."
+  (when (and url
+             (string-match
+              "\\`\\(?:[a-z+]+://\\)?\\(?:[^@/]+@\\)?\\([^:/]+\\)\\(?::[0-9]+\\)?[:/]\\(.+?\\)\\(?:\\.git\\)?/?\\'"
+              url))
+    (cons (match-string 1 url) (match-string 2 url))))
+
+(defun jbseo/--merge-request-url (remote-url branch)
+  "Return the URL to create a MR/PR for BRANCH on REMOTE-URL."
+  (pcase (jbseo/--parse-remote-url remote-url)
+    (`("github.com" . ,path)
+     (format "https://github.com/%s/compare/%s?expand=1" path branch))
+    (`("gitlab.snjlab.iso" . ,path)
+     (format "http://gitlab.snjlab.iso/%s/-/merge_requests/new?merge_request%%5Bsource_branch%%5D=%s"
+             path (url-hexify-string branch)))
+    (`(,host . ,path)
+     (if (string-match-p "gitlab" host)
+         (format "https://%s/%s/-/merge_requests/new?merge_request%%5Bsource_branch%%5D=%s"
+                 host path (url-hexify-string branch))
+       (user-error "Unsupported git host: %s" host)))
+    (_ (user-error "Cannot parse remote url: %s" remote-url))))
+
 (defun jbseo/open-merge-request-url ()
+  "Open the page to create a merge request (GitLab) or pull request (GitHub)."
   (interactive)
   (let* ((push-remote (or (magit-get-push-remote)
                           (car (magit-list-remotes))
                           "origin"))
-         (target-url (format "http://gitlab.snjlab.iso/%s/-/merge_requests/new?merge_request%%5Bsource_branch%%5D=%s"
-                             (replace-regexp-in-string
-                              "\\`.+gitlab\\.snjlab\\.iso:\\(.+\\)\\.git\\'"
-                              "\\1"
-                              (magit-get "remote"
-                                         push-remote
-                                         "url"))
-                             (magit-get-current-branch))))
-    (browse-url target-url)))
+         (branch (or (magit-get-current-branch)
+                     (user-error "Not on a branch"))))
+    (browse-url (jbseo/--merge-request-url
+                 (magit-get "remote" push-remote "url")
+                 branch))))
 
 (eval-after-load 'magit
   '(define-key magit-mode-map "v"
